@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+    <div class="hero-background">
+        <div class="floral-overlay"></div>
+        <div class="floating-petals">
+            <div class="petal petal-1"></div>
+            <div class="petal petal-2"></div>
+            <div class="petal petal-3"></div>
+            <div class="petal petal-4"></div>
+            <div class="petal petal-5"></div>
+            <div class="petal petal-6"></div>
+            <div class="petal petal-7"></div>
+            <div class="petal petal-8"></div>
+            <div class="petal petal-9"></div>
+            <div class="petal petal-10"></div>
+        </div>
+    </div>
+
+    <div class="hero-content glass-hero">
+        <h1 class="hero-title">
+            <span class="title-line">Welcome to</span>
+        </h1>
+        <div class="deer-logo">
+            <img src="{{ url_for('static', filename='images/boutique.jpeg') }}" alt="Logo" class="logo-img">
+        </div>
+        <div class="hero-cta">
+            <a href="{{ url_for('collections') }}" class="btn btn-primary btn-3d">
+                <span>Explore Collections</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ url_for('new_arrivals') }}" class="btn btn-secondary btn-3d">
+                <span>New Arrivals</span>
+                <i class="fas fa-star"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Motive Section -->
+<section id="motive" class="motive-section">
+    <div class="section-container">
+        <div class="section-header">
+            <span class="section-tag">Our Vision</span>
+            <h2 class="section-title">Our Motive</h2>
+            <div class="title-decoration">
+                <span class="deco-line"></span>
+                <span class="deco-diamond"></span>
+                <span class="deco-line"></span>
+            </div>
+        </div>
+
+        <div class="motive-content glass-card">
+            <div class="motive-icon">
+                <i class="fas fa-gem"></i>
+            </div>
+            <p class="motive-text">{{ site_motive }}</p>
+            <div class="motive-signature">
+                <span class="signature-line"></span>
+                <span class="signature-name">Khisar's Boutique</span>
+                <span class="signature-line"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section id="featured" class="featured-section">
+    <div class="section-container">
+        <div class="section-header">
+            <span class="section-tag">Curated Selection</span>
+            <h2 class="section-title">Featured Collection</h2>
+            <div class="title-decoration">
+                <span class="deco-line"></span>
+                <span class="deco-diamond"></span>
+                <span class="deco-line"></span>
+            </div>
+        </div>
+
+        <div class="products-grid">
+            {% if featured_products and featured_products|length > 0 %}
+            {% for product in featured_products %}
+            <div class="product-card glass-card-3d">
+                <div class="product-image-container">
+                    <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' ~ product.image_path) }}{% endif %}"
+                        alt="{{ product.name }}" class="product-image" loading="lazy">
+                    <div class="product-overlay">
+                        <button type="button" class="btn-quick-view"
+                            onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Order via WhatsApp</span>
+                        </button>
+                    </div>
+                    {% if product.category == 'new_arrival' %}
+                    <span class="product-badge badge-new">New</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                    <div class="product-sizes">
+                        {% for size in product.get_sizes_list() %}
+                        <span class="size-tag">{{ size }}</span>
+                        {% endfor %}
+                    </div>
+                    {% if product.fabric_type %}
+                    <p class="product-fabric"><i class="fas fa-layer-group"></i> {{ product.fabric_type }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="no-products glass-card">
+                <i class="fas fa-shopping-bag"></i>
+                <p>No featured products yet. Check back soon!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="section-cta">
+            <a href="{{ url_for('collections') }}" class="btn btn-outline btn-3d">
+                View All Collections
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals Preview -->
+<section id="new-arrivals-preview" class="new-arrivals-section">
+    <div class="section-container">
+        <div class="section-header light">
+            <span class="section-tag">Just In</span>
+            <h2 class="section-title">New Arrivals</h2>
+            <div class="title-decoration light">
+                <span class="deco-line"></span>
+                <span class="deco-diamond"></span>
+                <span class="deco-line"></span>
+            </div>
+        </div>
+
+        <div class="arrivals-slider">
+            {% if new_arrivals and new_arrivals|length > 0 %}
+            {% for product in new_arrivals %}
+            <div class="arrival-card glass-card-3d">
+                <div class="arrival-image">
+                    <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' ~ product.image_path) }}{% endif %}"
+                        alt="{{ product.name }}" loading="lazy">
+                </div>
+                <div class="arrival-info">
+                    <h4>{{ product.name }}</h4>
+                    <p class="price">₹{{ "%.2f"|format(product.price) }}</p>
+                    <button type="button" class="btn btn-sm btn-whatsapp"
+                        onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
+                        <i class="fab fa-whatsapp"></i> Order Now
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="no-items">New arrivals coming soon!</p>
+            {% endif %}
+        </div>
+
+        <div class="section-cta">
+            <a href="{{ url_for('new_arrivals') }}" class="btn btn-primary btn-3d">
+                See All New Arrivals
+                <i class="fas fa-star"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About / Proprietor Section -->
+<section id="about" class="about-section">
+    <div class="section-container">
+        <div class="section-header">
+            <span class="section-tag">About Us</span>
+            <h2 class="section-title">Omaan Enterprise</h2>
+            <div class="title-decoration">
+                <span class="deco-line"></span>
+                <span class="deco-diamond"></span>
+                <span class="deco-line"></span>
+            </div>
+        </div>
+
+        <div class="about-content">
+            <div class="proprietor-section glass-card-3d">
+                <div class="proprietor-image-container">
+                    <div class="image-frame">
+                        {% if proprietor_image %}
+                        <img src="{% if proprietor_image.startswith('http') %}{{ proprietor_image }}{% else %}{{ url_for('static', filename='uploads/' ~ proprietor_image) }}{% endif %}"
+                            alt="{{ proprietor_name }}" class="proprietor-image">
+                        {% else %}
+                        <div class="proprietor-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="image-decoration"></div>
+                </div>
+
+                <div class="proprietor-info">
+                    <h3 class="proprietor-name">{{ proprietor_name }}</h3>
+                    <span class="proprietor-designation">{{ proprietor_designation }}</span>
+                    <p class="proprietor-position">{{ proprietor_position }}</p>
+                </div>
+            </div>
+
+            <div class="about-details glass-card">
+                <h4>Our Legacy</h4>
+                <p>Omaan Enterprise, founded in 2025 in Tiruchirappalli, Tamil Nadu, is a women’s garment trading
+                    company known for quality fabrics, refined finishing, and trend-focused collections. Through our
+                    sub-brand, Khisars Boutique, we offer stylish dresses that blend premium quality with
+                    budget-friendly pricing. Visit our store and follow us on Instagram to discover our latest
+                    collections and updates.</p>
+
+                <div class="about-features">
+                    <div class="feature">
+                        <i class="fas fa-crown"></i>
+                        <span>Premium Quality</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-paint-brush"></i>
+                        <span>Unique Designs</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-heart"></i>
+                        <span>Customer First</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="section-container">
+        <div class="section-header light">
+            <span class="section-tag">Get in Touch</span>
+            <h2 class="section-title">Contact Us</h2>
+            <div class="title-decoration light">
+                <span class="deco-line"></span>
+                <span class="deco-diamond"></span>
+                <span class="deco-line"></span>
+            </div>
+        </div>
+
+        <div class="contact-content">
+            <div class="contact-card glass-card-3d">
+                <div class="contact-icon">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h4>WhatsApp</h4>
+                <p>{{ site_phone }}</p>
+                <a href="https://wa.me/{{ site_whatsapp }}" class="btn btn-sm btn-whatsapp" target="_blank">
+                    Message Us
+                </a>
+            </div>
+
+            <div class="contact-card glass-card-3d">
+                <div class="contact-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <h4>Call Us</h4>
+                <p>{{ site_phone }}</p>
+                <a href="tel:{{ site_phone }}" class="btn btn-sm btn-primary">
+                    Call Now
+                </a>
+            </div>
+
+            <div class="contact-card glass-card-3d">
+                <div class="contact-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h4>Visit Us</h4>
+                <p>{{ site_address }}</p>
+                <a href="{{ map_link }}" class="btn btn-sm btn-secondary" target="_blank">
+                    Get Directions
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

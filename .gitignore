@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables - NEVER COMMIT THIS!
+.env
+
+# Database
+*.db
+instance/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Test files
+test_cloudinary.py
+check_db.py
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploads folder (images are on Cloudinary now)
+static/uploads/*
+!static/uploads/.gitkeep

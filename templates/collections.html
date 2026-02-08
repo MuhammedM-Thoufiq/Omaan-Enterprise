@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Khisar's Boutique{% endblock %}
+
+{% block content %}
+<section class="collections-page">
+    <div class="page-header">
+        <div class="header-background">
+            <div class="floral-pattern"></div>
+        </div>
+        <div class="header-content">
+            <h1 class="page-title">{{ title }}</h1>
+            <p class="page-subtitle">
+                {% if title == 'New Arrivals' %}
+                Fresh styles just added to our collection
+                {% else %}
+                Explore our exquisite range of ethnic wear
+                {% endif %}
+            </p>
+            <div class="breadcrumb">
+                <a href="{{ url_for('index') }}">Home</a>
+                <span class="separator">/</span>
+                <span class="current">{{ title }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="collections-container">
+        <div class="filter-bar glass-card">
+            <div class="filter-info">
+                <span class="product-count">{{ products.total }} Products</span>
+            </div>
+            <div class="filter-options">
+                <select class="filter-select" id="sortBy">
+                    <option value="newest">Newest First</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="products-grid collections-grid">
+            {% if products.items and products.items|length > 0 %}
+            {% for product in products.items %}
+            <div class="product-card glass-card-3d" data-price="{{ product.price }}" data-name="{{ product.name }}">
+                <div class="product-image-container">
+                    <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' ~ product.image_path) }}{% endif %}"
+                        alt="{{ product.name }}" class="product-image" loading="lazy">
+                    <div class="product-overlay">
+                        <button type="button" class="btn-quick-view"
+                            onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Order via WhatsApp</span>
+                        </button>
+                    </div>
+                    {% if product.category == 'new_arrival' %}
+                    <span class="product-badge badge-new">New</span>
+                    {% endif %}
+                    {% if product.is_featured %}
+                    <span class="product-badge badge-featured">Featured</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    {% if product.description %}
+                    <p class="product-description">{{ product.description[:100] }}...</p>
+                    {% endif %}
+                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                    <div class="product-sizes">
+                        {% for size in product.get_sizes_list() %}
+                        <span class="size-tag">{{ size }}</span>
+                        {% endfor %}
+                    </div>
+                    {% if product.fabric_type %}
+                    <p class="product-fabric"><i class="fas fa-layer-group"></i> {{ product.fabric_type }}</p>
+                    {% endif %}
+                    <button type="button" class="btn btn-order btn-3d"
+                        onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
+                        <i class="fab fa-whatsapp"></i>
+                        Order Now
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="no-products-full glass-card">
+                <div class="no-products-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3>No Products Found</h3>
+                <p>We're updating our collection. Please check back soon!</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="fas fa-home"></i>
+                    Back to Home
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if products.pages > 1 %}
+        <div class="pagination">
+            {% if products.has_prev %}
+            <a href="?page={{ products.prev_num }}" class="page-link">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+            {% endif %}
+
+            <div class="page-numbers">
+                {% for page_num in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                {% if page_num == products.page %}
+                <span class="page-link current">{{ page_num }}</span>
+                {% else %}
+                <a href="?page={{ page_num }}" class="page-link">{{ page_num }}</a>
+                {% endif %}
+                {% else %}
+                <span class="page-ellipsis">...</span>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if products.has_next %}
+            <a href="?page={{ products.next_num }}" class="page-link">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Khisar's Boutique - Omaan Enterprises{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="deer-logo">
+                <img src="{{ url_for('static', filename='images/deer_logo.jpeg') }}" alt="Logo" class="logo-img">
+            </div>
+            <h1 class="splash-title">Omaan Enterprise</h1>
+        </div>
+    </div>
+
+
+    <!-- Navigation -->
+    <nav class="navbar glass-nav" id="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <span class="brand-main">Omaan</span>
+                <span class="brand-sub">Enterprise</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{{ url_for('index') }}#home" class="nav-link">Home</a></li>
+                <li><a href="{{ url_for('index') }}#motive" class="nav-link">Motive</a></li>
+                <li><a href="{{ url_for('new_arrivals') }}" class="nav-link">New Arrivals</a></li>
+                <li><a href="{{ url_for('collections') }}" class="nav-link">Collections</a></li>
+                <li><a href="{{ url_for('index') }}#about" class="nav-link">About</a></li>
+                <li><a href="{{ url_for('index') }}#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="flash-close" type="button">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer glass-footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3 class="footer-brand">Khisar's Boutique</h3>
+                <p class="footer-tagline">Elegance Redefined</p>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/khisars_botique/" class="social-link"><i
+                            class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="https://wa.me/{{ site_whatsapp }}" class="social-link" target="_blank"><i
+                            class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('collections') }}">Collections</a></li>
+                    <li><a href="{{ url_for('new_arrivals') }}">New Arrivals</a></li>
+                    <li><a href="{{ url_for('index') }}#about">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <ul class="footer-contact">
+                    <li><i class="fas fa-phone"></i> {{ site_phone }}</li>
+                    <li><a href="mailto:omaanenterprise@gmail.com"><i class="fas fa-envelope"></i>
+                            omaanenterprise@gmail.com</a></li>
+                    <li>
+                        <a href="{{ map_link }}" target="_blank" class="map-link">
+                            <i class="fas fa-map-marker-alt"></i> Visit Our Store
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Omaan Enterprise</h4>
+                <p class="footer-desc">Your trusted partner in fashion excellence.</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Omaan Enterprise. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Popup -->
+    <div id="whatsappPopup" class="popup-overlay">
+        <div class="popup-content glass-popup">
+            <button class="popup-close" type="button" onclick="closeWhatsAppPopup()">&times;</button>
+            <div class="popup-icon">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            <h3>Order via WhatsApp</h3>
+            <p>If redirect doesn't work, please message directly to:</p>
+            <p class="popup-phone">+91 9159768476</p>
+            <p class="popup-instruction">Include the product name and preferred size</p>
+            <a href="https://wa.me/919159768476" class="btn btn-whatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i> Open WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

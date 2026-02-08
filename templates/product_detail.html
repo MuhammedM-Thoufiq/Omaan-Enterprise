@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Khisar's Boutique{% endblock %}
+
+{% block content %}
+<section class="product-detail-page">
+    <div class="detail-container">
+        <div class="breadcrumb-nav">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('collections') }}">Collections</a>
+            <span>/</span>
+            <span class="current">{{ product.name }}</span>
+        </div>
+
+        <div class="product-detail-content">
+            <div class="product-gallery glass-card-3d">
+                <div class="main-image">
+                    <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' + product.image_path) }}{% endif %}"
+                        alt="{{ product.name }}" id="mainProductImage">
+                </div>
+                {% if product.category == 'new_arrival' %}
+                <span class="detail-badge badge-new">New Arrival</span>
+                {% endif %}
+            </div>
+
+            <div class="product-details glass-card">
+                <h1 class="detail-title">{{ product.name }}</h1>
+                <p class="detail-price">₹{{ "%.2f"|format(product.price) }}</p>
+
+                {% if product.description %}
+                <div class="detail-description">
+                    <h4>Description</h4>
+                    <p>{{ product.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="detail-sizes">
+                    <h4>Available Sizes</h4>
+                    <div class="size-options">
+                        {% for size in product.get_sizes_list() %}
+                        <button class="size-btn" data-size="{{ size }}">{{ size }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if product.fabric_type %}
+                <div class="detail-fabric">
+                    <h4>Fabric</h4>
+                    <p><i class="fas fa-layer-group"></i> {{ product.fabric_type }}</p>
+                </div>
+                {% endif %}
+
+                <div class="detail-actions">
+                    <button class="btn btn-whatsapp btn-3d btn-lg"
+                        onclick="orderViaWhatsApp('{{ product.name }}', document.querySelector('.size-btn.active')?.dataset.size || '{{ product.get_sizes_list()|join(', ') }}')">
+                        <i class="fab fa-whatsapp"></i>
+                        Order via WhatsApp
+                    </button>
+                </div>
+
+                <div class="detail-info">
+                    <div class="info-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Free Delivery Available</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Quality Assured</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+        <div class="related-products">
+            <h2 class="related-title">You May Also Like</h2>
+            <div class="products-grid">
+                {% for related in related_products %}
+                <div class="product-card glass-card-3d">
+                    <div class="product-image-container">
+                        <img src="{% if related.image_path.startswith('http') %}{{ related.image_path }}{% else %}{{ url_for('static', filename='uploads/' + related.image_path) }}{% endif %}"
+                            alt="{{ related.name }}" class="product-image">
+                        <div class="product-overlay">
+                            <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn-quick-view">
+                                <i class="fas fa-eye"></i>
+                                <span>View Details</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">{{ related.name }}</h3>
+                        <p class="product-price">₹{{ "%.2f"|format(related.price) }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    .product-detail-page {
+        padding-top: 100px;
+        min-height: 100vh;
+    }
+
+    .detail-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px 100px;
+    }
+
+    .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 40px;
+        font-size: 0.9rem;
+    }
+
+    .breadcrumb-nav a {
+        color: var(--primary-gold);
+        text-decoration: none;
+    }
+
+    .breadcrumb-nav span {
+        color: var(--text-muted);
+    }
+
+    .product-detail-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        margin-bottom: 80px;
+    }
+
+    .product-gallery {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+    }
+
+    .main-image {
+        aspect-ratio: 3/4;
+    }
+
+    .main-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .detail-badge {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+    }
+
+    .product-details {
+        padding: 40px;
+    }
+
+    .detail-title {
+        font-family: var(--font-heading);
+        font-size: 2.5rem;
+        color: var(--white);
+        margin-bottom: 15px;
+    }
+
+    .detail-price {
+        font-size: 2rem;
+        color: var(--primary-gold);
+        font-weight: 600;
+        margin-bottom: 30px;
+    }
+
+    .detail-description {
+        margin-bottom: 30px;
+    }
+
+    .detail-description h4,
+    .detail-sizes h4 {
+        color: var(--white);
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+    }
+
+    .detail-description p {
+        color: var(--text-muted);
+        line-height: 1.8;
+    }
+
+    .size-options {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .size-btn {
+        padding: 12px 25px;
+        background: var(--glass-bg);
+        border: 2px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--text-light);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+
+    .size-btn:hover,
+    .size-btn.active {
+        border-color: var(--primary-gold);
+        background: rgba(212, 175, 55, 0.1);
+        color: var(--primary-gold);
+    }
+
+    .detail-actions {
+        margin-bottom: 40px;
+    }
+
+    .btn-lg {
+        padding: 18px 40px;
+        font-size: 1.1rem;
+    }
+
+    .detail-info {
+        display: grid;
+        gap: 15px;
+        padding-top: 30px;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--text-muted);
+    }
+
+    .info-item i {
+        color: var(--primary-gold);
+        width: 25px;
+    }
+
+    .related-products {
+        margin-top: 60px;
+    }
+
+    .related-title {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        color: var(--white);
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 768px) {
+        .product-detail-content {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .detail-title {
+            font-size: 1.8rem;
+        }
+
+        .detail-price {
+            font-size: 1.5rem;
+        }
+
+        .product-details {
+            padding: 25px;
+        }
+    }
+</style>
+
+<script>
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+{% endblock %}

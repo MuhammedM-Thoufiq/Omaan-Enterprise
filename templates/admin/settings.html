@@ -1,0 +1,105 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block page_title %}Site Settings{% endblock %}
+
+{% block admin_content %}
+<div class="settings-container">
+    <form method="POST" action="{{ url_for('admin_settings') }}" enctype="multipart/form-data" class="settings-form">
+        <div class="settings-section glass-card">
+            <h3><i class="fas fa-quote-left"></i> Store Motive</h3>
+            <div class="form-group">
+                <label class="form-label" for="motive">Motive / Tagline</label>
+                <textarea id="motive" name="motive" class="form-input form-textarea"
+                    rows="4">{{ settings.motive }}</textarea>
+                <small class="form-hint">This text appears in the Motive section on the homepage</small>
+            </div>
+        </div>
+
+        <div class="settings-section glass-card">
+            <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" class="form-input" value="{{ settings.phone }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="whatsapp">WhatsApp Number</label>
+                    <input type="text" id="whatsapp" name="whatsapp" class="form-input" value="{{ settings.whatsapp }}"
+                        placeholder="919159768476">
+                    <small class="form-hint">Include country code without + symbol</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-input" value="{{ settings.email }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="address">Address</label>
+                    <input type="text" id="address" name="address" class="form-input" value="{{ settings.address }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section glass-card">
+            <h3><i class="fas fa-share-alt"></i> Social Media</h3>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="instagram">Instagram URL</label>
+                    <input type="url" id="instagram" name="instagram" class="form-input"
+                        value="{{ settings.instagram }}" placeholder="https://instagram.com/...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="facebook">Facebook URL</label>
+                    <input type="url" id="facebook" name="facebook" class="form-input" value="{{ settings.facebook }}"
+                        placeholder="https://facebook.com/...">
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section glass-card">
+            <h3><i class="fas fa-user-tie"></i> Proprietor Details</h3>
+            <div class="proprietor-form">
+                <div class="proprietor-image-upload">
+                    <div class="current-image">
+                        {% if settings.proprietor_image %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ settings.proprietor_image) }}"
+                            alt="Proprietor">
+                        {% else %}
+                        <div class="proprietor-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Change Photo</label>
+                        <input type="file" name="proprietor_image" class="form-input" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="proprietor-details">
+                    <div class="form-group">
+                        <label class="form-label" for="proprietor_name">Name</label>
+                        <input type="text" id="proprietor_name" name="proprietor_name" class="form-input"
+                            value="{{ settings.proprietor_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="proprietor_designation">Designation</label>
+                        <input type="text" id="proprietor_designation" name="proprietor_designation" class="form-input"
+                            value="{{ settings.proprietor_designation }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="proprietor_position">Position</label>
+                        <input type="text" id="proprietor_position" name="proprietor_position" class="form-input"
+                            value="{{ settings.proprietor_position }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-3d">
+                <i class="fas fa-save"></i> Save Settings
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
