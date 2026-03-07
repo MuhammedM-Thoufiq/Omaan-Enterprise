@@ -87,18 +87,32 @@ class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
     price = db.Column(db.Float, nullable=False)
+    mrp = db.Column(db.Float, nullable=True)
     description = db.Column(db.Text)
     sizes = db.Column(db.String(100))
     fabric_type = db.Column(db.String(100))
     image_path = db.Column(db.String(500), nullable=False)
+    additional_images = db.Column(db.Text, nullable=True)
     category = db.Column(db.String(50), default='collection')
     is_featured = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    @property
+    def discount_percentage(self):
+        if self.mrp and self.mrp > self.price:
+            return int(((self.mrp - self.price) / self.mrp) * 100)
+        return 0
     
     def get_sizes_list(self):
         if self.sizes:
             return [s.strip() for s in self.sizes.split(',')]
         return []
+
+    def get_all_images(self):
+        images = [self.image_path]
+        if self.additional_images:
+            images.extend([img.strip() for img in self.additional_images.split(',') if img.strip()])
+        return images
 
 
 class SiteSettings(db.Model):
@@ -167,21 +181,51 @@ def inject_settings():
 def index():
     featured_products = Product.query.filter_by(is_featured=True).limit(6).all()
     new_arrivals = Product.query.filter_by(category='new_arrival').order_by(Product.created_at.desc()).limit(4).all()
-    return render_template('index.html', featured_products=featured_products, new_arrivals=new_arrivals)
+    return render_template('index.html', featured_products=featured_products, new_arrivals=new_arrivals, show_splash=True)
 
 
 @app.route('/collections')
 def collections():
     page = request.args.get('page', 1, type=int)
-    products = Product.query.filter_by(category='collection').order_by(Product.created_at.desc()).paginate(page=page, per_page=12, error_out=False)
-    return render_template('collections.html', products=products, title='Collections')
+    sort = request.args.get('sort', 'newest')
+    
+    query = Product.query.filter_by(category='collection')
+    if sort == 'price-low':
+        query = query.order_by(Product.price.asc())
+    elif sort == 'price-high':
+        query = query.order_by(Product.price.desc())
+    else:
+        query = query.order_by(Product.created_at.desc())
+    
+    products = query.paginate(page=page, per_page=12, error_out=False)
+    return render_template('collections.html', products=products, title='Collections', sort=sort, show_splash=(sort == 'newest' and page == 1 and 'sort' not in request.args))
 
 
 @app.route('/new-arrivals')
 def new_arrivals():
     page = request.args.get('page', 1, type=int)
-    products = Product.query.filter_by(category='new_arrival').order_by(Product.created_at.desc()).paginate(page=page, per_page=12, error_out=False)
-    return render_template('collections.html', products=products, title='New Arrivals')
+    sort = request.args.get('sort', 'newest')
+    
+    query = Product.query.filter_by(category='new_arrival')
+    if sort == 'price-low':
+        query = query.order_by(Product.price.asc())
+    elif sort == 'price-high':
+        query = query.order_by(Product.price.desc())
+    else:
+        query = query.order_by(Product.created_at.desc())
+    
+    products = query.paginate(page=page, per_page=12, error_out=False)
+    return render_template('collections.html', products=products, title='New Arrivals', sort=sort, show_splash=(sort == 'newest' and page == 1 and 'sort' not in request.args))
+
+
+@app.route('/product/<int:product_id>')
+def product_detail(product_id):
+    product = Product.query.get_or_404(product_id)
+    related_products = Product.query.filter(
+        Product.category == product.category,
+        Product.id != product.id
+    ).order_by(Product.created_at.desc()).limit(4).all()
+    return render_template('product_detail.html', product=product, related_products=related_products)
 
 
 # ==================== ADMIN ROUTES ====================
@@ -235,46 +279,49 @@ def add_product():
     if request.method == 'POST':
         name = request.form.get('name')
         price = request.form.get('price')
+        mrp = request.form.get('mrp')
         description = request.form.get('description', '')
         sizes = request.form.get('sizes', '')
         fabric_type = request.form.get('fabric_type', '')
         category = request.form.get('category', 'collection')
         is_featured = request.form.get('is_featured') == 'on'
         
-        if 'image' not in request.files:
-            flash('No image file provided', 'error')
+        # Convert mrp to float if provided, else None
+        mrp_val = float(mrp) if mrp else None
+        
+        # Process individual image slots (image1 to image5)
+        uploaded_urls = []
+        for i in range(1, 6):
+            file = request.files.get(f'image{i}')
+            if file and file.filename and allowed_file(file.filename):
+                image_url = upload_to_cloudinary(file, folder="products")
+                if image_url:
+                    uploaded_urls.append(image_url)
+        
+        if not uploaded_urls:
+            flash('Please upload at least one product image.', 'error')
             return redirect(request.url)
         
-        file = request.files['image']
-        if file.filename == '':
-            flash('No image selected', 'error')
-            return redirect(request.url)
+        primary_image = uploaded_urls[0]
+        additional_images_str = ",".join(uploaded_urls[1:]) if len(uploaded_urls) > 1 else None
         
-        if file and allowed_file(file.filename):
-            # Upload to Cloudinary
-            image_url = upload_to_cloudinary(file, folder="products")
+        product = Product(
+            name=name,
+            price=float(price),
+            mrp=mrp_val,
+            description=description,
+            sizes=sizes,
+            fabric_type=fabric_type,
+            image_path=primary_image,
+            additional_images=additional_images_str,
+            category=category,
+            is_featured=is_featured
+        )
+        db.session.add(product)
+        db.session.commit()
             
-            if not image_url:
-                flash('Failed to upload image. Please try again.', 'error')
-                return redirect(request.url)
-            
-            product = Product(
-                name=name,
-                price=float(price),
-                description=description,
-                sizes=sizes,
-                fabric_type=fabric_type,
-                image_path=image_url,  # Store Cloudinary URL
-                category=category,
-                is_featured=is_featured
-            )
-            db.session.add(product)
-            db.session.commit()
-            
-            flash('Product added successfully!', 'success')
-            return redirect(url_for('admin_dashboard'))
-        else:
-            flash('Invalid file type', 'error')
+        flash('Product added successfully!', 'success')
+        return redirect(url_for('admin_dashboard'))
     
     return render_template('admin/add_product.html')
 
@@ -287,19 +334,36 @@ def edit_product(product_id):
     if request.method == 'POST':
         product.name = request.form.get('name')
         product.price = float(request.form.get('price'))
+        mrp = request.form.get('mrp')
+        product.mrp = float(mrp) if mrp else None
         product.description = request.form.get('description', '')
         product.sizes = request.form.get('sizes', '')
         product.fabric_type = request.form.get('fabric_type', '')
         product.category = request.form.get('category', 'collection')
         product.is_featured = request.form.get('is_featured') == 'on'
         
-        if 'image' in request.files:
-            file = request.files['image']
-            if file.filename != '' and allowed_file(file.filename):
-                # Upload new image to Cloudinary
+        # Build current image list (up to 5 slots)
+        current_images = product.get_all_images()  # [img0, img1, img2, ...]
+        # Pad to 5 slots so we can index safely
+        while len(current_images) < 5:
+            current_images.append(None)
+        
+        # For each slot, upload new file if provided — else keep the existing URL
+        any_changed = False
+        for i in range(1, 6):
+            file = request.files.get(f'image{i}')
+            if file and file.filename and allowed_file(file.filename):
                 image_url = upload_to_cloudinary(file, folder="products")
                 if image_url:
-                    product.image_path = image_url
+                    current_images[i - 1] = image_url  # replace only this slot
+                    any_changed = True
+        
+        # Remove trailing None slots
+        filled = [url for url in current_images if url]
+        
+        if filled:
+            product.image_path = filled[0]
+            product.additional_images = ",".join(filled[1:]) if len(filled) > 1 else None
         
         db.session.commit()
         flash('Product updated successfully!', 'success')

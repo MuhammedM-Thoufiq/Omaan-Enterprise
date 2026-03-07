@@ -38,13 +38,27 @@ class Product(db.Model):
     sizes = db.Column(db.String(100))  # Stored as comma-separated: "S,M,L,XL"
     fabric_type = db.Column(db.String(100))  # e.g., "Cotton", "Silk", "Georgette"
     image_path = db.Column(db.String(500), nullable=False)
+    additional_images = db.Column(db.Text, nullable=True) # Stored as comma-separated: "url1,url2"
+    mrp = db.Column(db.Float, nullable=True)
     category = db.Column(db.String(50), default='collection')  # 'new_arrival' or 'collection'
     is_featured = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+    @property
+    def discount_percentage(self):
+        if self.mrp and self.mrp > self.price:
+            return int(((self.mrp - self.price) / self.mrp) * 100)
+        return 0
+    
     def get_sizes_list(self):
         return self.sizes.split(',') if self.sizes else []
+    
+    def get_all_images(self):
+        images = [self.image_path]
+        if self.additional_images:
+            images.extend([img.strip() for img in self.additional_images.split(',') if img.strip()])
+        return images
     
     def __repr__(self):
         return f'<Product {self.name}>'

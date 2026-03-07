@@ -17,7 +17,13 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="price">Price (₹) *</label>
+                        <label class="form-label" for="mrp">MRP (₹)</label>
+                        <input type="number" id="mrp" name="mrp" class="form-input" step="0.01" min="0" placeholder="0.00">
+                        <small class="form-hint">Optional. Original price before discount</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="price">Selling Price (₹) *</label>
                         <input type="number" id="price" name="price" class="form-input" step="0.01" min="0" required
                             placeholder="0.00">
                     </div>
@@ -62,15 +68,33 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Product Image *</label>
-                        <div class="file-upload-wrapper">
-                            <input type="file" id="image" name="image" class="file-input" accept="image/*" required>
-                            <label for="image" class="file-upload-label">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <span>Choose Image</span>
-                                <small>PNG, JPG, JPEG, GIF, WEBP (Max 16MB)</small>
-                            </label>
-                            <div class="file-preview" id="imagePreview"></div>
+                        <label class="form-label">Product Images (Image 1 is required, others optional)</label>
+                        <div class="image-slots">
+                            <div class="image-slot">
+                                <label class="slot-label">Image 1 (Primary) *</label>
+                                <input type="file" name="image1" class="form-input" accept="image/*" required id="img1" onchange="previewSlot(this, 'prev1')">
+                                <img id="prev1" class="slot-preview" style="display:none;">
+                            </div>
+                            <div class="image-slot">
+                                <label class="slot-label">Image 2</label>
+                                <input type="file" name="image2" class="form-input" accept="image/*" id="img2" onchange="previewSlot(this, 'prev2')">
+                                <img id="prev2" class="slot-preview" style="display:none;">
+                            </div>
+                            <div class="image-slot">
+                                <label class="slot-label">Image 3</label>
+                                <input type="file" name="image3" class="form-input" accept="image/*" id="img3" onchange="previewSlot(this, 'prev3')">
+                                <img id="prev3" class="slot-preview" style="display:none;">
+                            </div>
+                            <div class="image-slot">
+                                <label class="slot-label">Image 4</label>
+                                <input type="file" name="image4" class="form-input" accept="image/*" id="img4" onchange="previewSlot(this, 'prev4')">
+                                <img id="prev4" class="slot-preview" style="display:none;">
+                            </div>
+                            <div class="image-slot">
+                                <label class="slot-label">Image 5</label>
+                                <input type="file" name="image5" class="form-input" accept="image/*" id="img5" onchange="previewSlot(this, 'prev5')">
+                                <img id="prev5" class="slot-preview" style="display:none;">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -87,22 +111,31 @@
         </form>
     </div>
 </div>
+
+<style>
+.image-slots { display: flex; flex-direction: column; gap: 12px; }
+.image-slot { background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); border-radius: 10px; padding: 12px; }
+.slot-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); display: block; margin-bottom: 6px; }
+.slot-preview { max-width: 100%; max-height: 120px; border-radius: 8px; margin-top: 8px; object-fit: cover; border: 2px solid rgba(212,175,55,0.4); }
+</style>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.getElementById('image').addEventListener('change', function (e) {
-        var preview = document.getElementById('imagePreview');
-        var file = e.target.files[0];
-
-        if (file) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                preview.innerHTML = '<img src="' + e.target.result + '" alt="Preview" style="max-width:200px;border-radius:12px;">';
-            };
-            reader.readAsDataURL(file);
-            document.querySelector('.file-upload-label span').textContent = file.name;
-        }
-    });
+function previewSlot(input, previewId) {
+    var preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+        preview.src = '';
+    }
+}
 </script>
 {% endblock %}

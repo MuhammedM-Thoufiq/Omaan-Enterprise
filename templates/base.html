@@ -16,6 +16,7 @@
 </head>
 
 <body>
+    {% if show_splash %}
     <!-- Splash Screen -->
     <div id="splash-screen" class="splash-screen">
         <div class="splash-content">
@@ -25,6 +26,7 @@
             <h1 class="splash-title">Omaan Enterprise</h1>
         </div>
     </div>
+    {% endif %}
 
 
     <!-- Navigation -->
@@ -134,6 +136,12 @@
             <a href="https://wa.me/919159768476" class="btn btn-whatsapp" target="_blank">
                 <i class="fab fa-whatsapp"></i> Open WhatsApp
             </a>
+        </div>
+    <!-- Image Lightbox Modal -->
+    <div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox(event)">
+        <div class="lightbox-content">
+            <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+            <img src="" alt="Zoomed Product" id="lightboxImage" class="lightbox-image">
         </div>
     </div>
 

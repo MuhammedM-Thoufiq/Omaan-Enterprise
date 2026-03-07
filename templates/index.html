@@ -82,24 +82,24 @@
         <div class="products-grid">
             {% if featured_products and featured_products|length > 0 %}
             {% for product in featured_products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" style="text-decoration:none; color:inherit;">
             <div class="product-card glass-card-3d">
                 <div class="product-image-container">
                     <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' ~ product.image_path) }}{% endif %}"
                         alt="{{ product.name }}" class="product-image" loading="lazy">
-                    <div class="product-overlay">
-                        <button type="button" class="btn-quick-view"
-                            onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
-                            <i class="fab fa-whatsapp"></i>
-                            <span>Order via WhatsApp</span>
-                        </button>
-                    </div>
                     {% if product.category == 'new_arrival' %}
                     <span class="product-badge badge-new">New</span>
                     {% endif %}
                 </div>
                 <div class="product-info">
                     <h3 class="product-name">{{ product.name }}</h3>
-                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                    <div class="price-container">
+                        <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                        {% if product.mrp and product.mrp > product.price %}
+                        <p class="product-mrp"><del>₹{{ "%.2f"|format(product.mrp) }}</del></p>
+                        <span class="discount-badge">{{ product.discount_percentage }}% OFF</span>
+                        {% endif %}
+                    </div>
                     <div class="product-sizes">
                         {% for size in product.get_sizes_list() %}
                         <span class="size-tag">{{ size }}</span>
@@ -110,6 +110,7 @@
                     {% endif %}
                 </div>
             </div>
+            </a>
             {% endfor %}
             {% else %}
             <div class="no-products glass-card">
@@ -144,6 +145,7 @@
         <div class="arrivals-slider">
             {% if new_arrivals and new_arrivals|length > 0 %}
             {% for product in new_arrivals %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" style="text-decoration:none; color:inherit;">
             <div class="arrival-card glass-card-3d">
                 <div class="arrival-image">
                     <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' ~ product.image_path) }}{% endif %}"
@@ -151,13 +153,16 @@
                 </div>
                 <div class="arrival-info">
                     <h4>{{ product.name }}</h4>
-                    <p class="price">₹{{ "%.2f"|format(product.price) }}</p>
-                    <button type="button" class="btn btn-sm btn-whatsapp"
-                        onclick="orderViaWhatsApp('{{ product.name }}', '{{ product.sizes }}')">
-                        <i class="fab fa-whatsapp"></i> Order Now
-                    </button>
+                    <div class="price-container" style="justify-content: center;">
+                        <p class="price">₹{{ "%.2f"|format(product.price) }}</p>
+                        {% if product.mrp and product.mrp > product.price %}
+                        <p class="product-mrp" style="font-size: 0.9rem; margin-left:8px; color: #999;"><del>₹{{ "%.2f"|format(product.mrp) }}</del></p>
+                        <span class="discount-badge" style="font-size: 0.8rem; margin-left:8px; padding: 2px 6px;">{{ product.discount_percentage }}% OFF</span>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
+            </a>
             {% endfor %}
             {% else %}
             <p class="no-items">New arrivals coming soon!</p>

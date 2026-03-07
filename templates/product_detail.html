@@ -15,18 +15,40 @@
 
         <div class="product-detail-content">
             <div class="product-gallery glass-card-3d">
-                <div class="main-image">
-                    <img src="{% if product.image_path.startswith('http') %}{{ product.image_path }}{% else %}{{ url_for('static', filename='uploads/' + product.image_path) }}{% endif %}"
-                        alt="{{ product.name }}" id="mainProductImage">
+                <div class="main-image-carousel" id="productCarousel">
+                    {% for img_path in product.get_all_images() %}
+                    <img src="{% if img_path.startswith('http') %}{{ img_path }}{% else %}{{ url_for('static', filename='uploads/' + img_path) }}{% endif %}"
+                        alt="{{ product.name }} - Image {{ loop.index }}">
+                    {% endfor %}
                 </div>
                 {% if product.category == 'new_arrival' %}
                 <span class="detail-badge badge-new">New Arrival</span>
+                {% endif %}
+                {% set all_images = product.get_all_images() %}
+                {% if all_images|length > 1 %}
+                <button class="carousel-btn carousel-prev" onclick="scrollCarousel(-1)" aria-label="Previous image">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-btn carousel-next" onclick="scrollCarousel(1)" aria-label="Next image">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <div class="carousel-dots" id="carouselDots">
+                    {% for img in all_images %}
+                    <span class="carousel-dot {% if loop.first %}active{% endif %}" onclick="goToSlide({{ loop.index0 }})"></span>
+                    {% endfor %}
+                </div>
                 {% endif %}
             </div>
 
             <div class="product-details glass-card">
                 <h1 class="detail-title">{{ product.name }}</h1>
-                <p class="detail-price">₹{{ "%.2f"|format(product.price) }}</p>
+                <div class="price-container" style="justify-content: flex-start; margin-bottom: 30px; align-items: baseline;">
+                    <p class="detail-price" style="margin-bottom:0;">₹{{ "%.2f"|format(product.price) }}</p>
+                    {% if product.mrp and product.mrp > product.price %}
+                    <p class="detail-mrp" style="font-size: 1.3rem; margin-left: 15px; color: #999;"><del>₹{{ "%.2f"|format(product.mrp) }}</del></p>
+                    <span class="discount-badge" style="margin-left: 15px; padding: 4px 10px; font-size: 1rem;">{{ product.discount_percentage }}% OFF</span>
+                    {% endif %}
+                </div>
 
                 {% if product.description %}
                 <div class="detail-description">
@@ -62,7 +84,7 @@
                 <div class="detail-info">
                     <div class="info-item">
                         <i class="fas fa-truck"></i>
-                        <span>Free Delivery Available</span>
+                        <span>Door Delivery Available</span>
                     </div>
                     <div class="info-item">
                         <i class="fas fa-shield-alt"></i>
@@ -70,7 +92,7 @@
                     </div>
                     <div class="info-item">
                         <i class="fas fa-headset"></i>
-                        <span>24/7 Support</span>
+                        <span>Customer Care Available</span>
                     </div>
                 </div>
             </div>
@@ -94,7 +116,12 @@
                     </div>
                     <div class="product-info">
                         <h3 class="product-name">{{ related.name }}</h3>
-                        <p class="product-price">₹{{ "%.2f"|format(related.price) }}</p>
+                        <div class="price-container" style="justify-content: center;">
+                            <p class="product-price" style="margin-bottom:0;">₹{{ "%.2f"|format(related.price) }}</p>
+                            {% if related.mrp and related.mrp > related.price %}
+                            <p class="product-mrp" style="font-size: 0.9rem; margin-left:8px; color: #999;"><del>₹{{ "%.2f"|format(related.mrp) }}</del></p>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
@@ -146,15 +173,71 @@
         border-radius: 20px;
     }
 
-    .main-image {
+    .main-image-carousel {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE/Edge */
+        scroll-behavior: smooth;
         aspect-ratio: 3/4;
     }
 
-    .main-image img {
+    .main-image-carousel::-webkit-scrollbar {
+        display: none; /* Chrome/Safari */
+    }
+
+    .main-image-carousel img {
+        flex: 0 0 100%;
         width: 100%;
         height: 100%;
         object-fit: cover;
+        scroll-snap-align: start;
     }
+    
+    /* Carousel arrow buttons */
+    .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.55);
+        border: none;
+        color: #fff;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        font-size: 1.1rem;
+        cursor: pointer;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease;
+        backdrop-filter: blur(4px);
+    }
+    .carousel-btn:hover { background: rgba(212, 175, 55, 0.8); }
+    .carousel-prev { left: 12px; }
+    .carousel-next { right: 12px; }
+
+    /* Indicator dots */
+    .carousel-dots {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 7px;
+        z-index: 10;
+    }
+    .carousel-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.45);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .carousel-dot.active { background: var(--primary-gold, #d4af37); }
 
     .detail-badge {
         position: absolute;
@@ -264,19 +347,58 @@
     @media (max-width: 768px) {
         .product-detail-content {
             grid-template-columns: 1fr;
-            gap: 30px;
+            gap: 20px;
+        }
+
+        .detail-container {
+            padding: 0 10px 60px;
+        }
+
+        .product-gallery {
+            border-radius: 12px;
+        }
+
+        .main-image-carousel {
+            aspect-ratio: 4/5; /* Slightly wider than tall on mobile */
         }
 
         .detail-title {
-            font-size: 1.8rem;
-        }
-
-        .detail-price {
             font-size: 1.5rem;
         }
 
+        .detail-price {
+            font-size: 1.4rem;
+        }
+
         .product-details {
-            padding: 25px;
+            padding: 20px 15px;
+        }
+
+        .breadcrumb-nav {
+            font-size: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .carousel-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 0.9rem;
+        }
+
+        .detail-actions .btn {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .detail-container {
+            padding: 0 6px 40px;
+        }
+
+        .detail-title {
+            font-size: 1.3rem;
         }
     }
 </style>
@@ -288,5 +410,37 @@
             this.classList.add('active');
         });
     });
+
+    // Carousel arrow navigation
+    var carousel = document.getElementById('productCarousel');
+    var dots = document.querySelectorAll('.carousel-dot');
+    var currentSlide = 0;
+
+    function updateDots(index) {
+        dots.forEach(function(d, i) { d.classList.toggle('active', i === index); });
+        currentSlide = index;
+    }
+
+    function scrollCarousel(direction) {
+        if (!carousel) return;
+        var totalSlides = carousel.querySelectorAll('img').length;
+        var nextSlide = (currentSlide + direction + totalSlides) % totalSlides;
+        carousel.scrollTo({ left: carousel.offsetWidth * nextSlide, behavior: 'smooth' });
+        updateDots(nextSlide);
+    }
+
+    function goToSlide(index) {
+        if (!carousel) return;
+        carousel.scrollTo({ left: carousel.offsetWidth * index, behavior: 'smooth' });
+        updateDots(index);
+    }
+
+    // Update dots on manual swipe
+    if (carousel) {
+        carousel.addEventListener('scroll', function() {
+            var index = Math.round(carousel.scrollLeft / carousel.offsetWidth);
+            updateDots(index);
+        });
+    }
 </script>
 {% endblock %}

@@ -126,3 +126,32 @@ function closeWhatsAppPopup() {
         popup.classList.remove('active');
     }
 }
+
+// Image Lightbox Feature
+document.addEventListener('DOMContentLoaded', function () {
+    var productImages = document.querySelectorAll('.product-image');
+    var lightbox = document.getElementById('imageLightbox');
+    var lightboxImage = document.getElementById('lightboxImage');
+
+    if (lightbox && lightboxImage) {
+        productImages.forEach(function (img) {
+            img.addEventListener('click', function () {
+                lightboxImage.src = this.src;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            });
+        });
+    }
+});
+
+function closeLightbox(event) {
+    var lightbox = document.getElementById('imageLightbox');
+    // Close if clicked on the overlay background or close button
+    if (event.target === lightbox || event.target.classList.contains('lightbox-close')) {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+        setTimeout(function() {
+            document.getElementById('lightboxImage').src = '';
+        }, 300);
+    }
+}
