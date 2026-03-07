@@ -5,6 +5,7 @@ Werkzeug
 SQLAlchemy
 psycopg2-binary
 python-dotenv
-gunicorn==20.1.0
+setuptools
+gunicorn==23.0.0
 Pillow
 cloudinary
